@@ -1,3 +1,11 @@
+<div align="center">
+
+**🌐 Language / اللغة:** **English** | **[العربية 🇸🇦](BOOTLOOP_EMMC_ISP_UNBRICK_AR.md)**
+
+</div>
+
+---
+
 # Emergency Unbrick Guide: Fixing the 3-Minute QuickBoot Loop via 1-Bit eMMC ISP (`XGecu T48`)
 ## Hyundai Mobis Standard Gen5 Navigation (`iGAS` / `Telechips TCC8931`)
 

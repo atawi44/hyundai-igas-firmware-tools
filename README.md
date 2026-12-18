@@ -1,6 +1,14 @@
+<div align="center">
+
+**🌐 Language / اللغة:** **English** | **[العربية 🇸🇦](README_AR.md)**
+
+</div>
+
+---
+
 # Hyundai iGAS (Gen5) Firmware & KOR → MES Localization Tools
 
-Tools and verified step-by-step guides for decrypting Hyundai Mobis Standard Gen5 (`iGAS` / `Telechips TCC8931`) firmware, converting Korean (`KOR`) head units to **full Middle East (`MES`) Arabic/English firmware + GCC Radio + Maps** via software (no disassembly), and recovering bricked units.
+Tools and verified step-by-step guides for decrypting Hyundai Mobis Standard Gen5 (`iGAS` / `Telechips TCC8931`) firmware, converting Korean (`KOR`) **Hyundai Grandeur IG (2018–2019)** head units to **full Middle East (`MES`) Arabic/English firmware + GCC Radio + Maps** via software (no disassembly), and recovering bricked units.
 
 ---
 
@@ -8,8 +16,8 @@ Tools and verified step-by-step guides for decrypting Hyundai Mobis Standard Gen
 
 | Your Head Unit Status | Guide to Follow | Hardware Needed |
 | :--- | :--- | :--- |
-| **Working Korean (`KOR`) Head Unit** *(Normal conversion & Arabic localization)* | **[`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md)** | **Software-only!** Laptop + USB cable (or Wi-Fi) + SD card *(No disassembly, no eMMC programmer, zero bootloops)* |
-| **Already Bricked / Stuck in 3-Minute Reboot Loop** *(`Preparing Quick Boot Image`)* | **[`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md)** | Emergency hardware recovery via **1-Bit eMMC ISP** (`XGecu T48` + `EMMC_ISP` adapter) |
+| **Working Korean (`KOR`) Head Unit** *(Normal conversion & Arabic localization)* | **[`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md)** *([العربية](docs/KOR_TO_MES_CONVERSION_GUIDE_AR.md))* | **Software-only!** Laptop + USB cable (or Wi-Fi) + SD card *(No disassembly, no eMMC programmer, zero bootloops)* |
+| **Already Bricked / Stuck in 3-Minute Reboot Loop** *(`Preparing Quick Boot Image`)* | **[`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md)** *([العربية](docs/BOOTLOOP_EMMC_ISP_UNBRICK_AR.md))* | Emergency hardware recovery via **1-Bit eMMC ISP** (`XGecu T48` + `EMMC_ISP` adapter) |
 
 ---
 
@@ -44,7 +52,7 @@ python patch_mes_system.py update_extracted\system.ext4 -o 07_system_MES_NO_QB.e
 2. Enable **ADB USB** (under `Module Info → ADB Setting`, or via `Diagnosis → Factory Test` commands `0A 01` → `65 01` → `0A 02`) or **Wi-Fi ADB**.
 3. Open `adb shell`, escalate to root with `/system/bin/amossu`, back up your original partitions to SD, and flash **`07_system_MES_NO_QB.ext4` (`p2`) + `boot.img` (`p1`) + `recovery.img` (`p6`)** (leaving factory `mmcblk0boot0` / `lk.rom` untouched) followed by a data wipe and Middle East Map SD card setup.
 
-👉 **Follow every command step-by-step in [`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md).**
+👉 **Follow every command step-by-step in [`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md) ([النسخة العربية](docs/KOR_TO_MES_CONVERSION_GUIDE_AR.md)).**
 
 ---
 
@@ -61,12 +69,12 @@ python patch_mes_system.py update_extracted\system.ext4 -o 07_system_MES_NO_QB.e
 ## Emergency Bootloop Recovery (Separate Section)
 
 If someone previously flashed an **unpatched** `MES system.ext4` (`ro.QB.enable=1`) and lost ADB access due to the 3-minute QuickBoot reboot cycle:
-- See **[`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md)** and **[`igas_emmc_isp_tool.py`](igas_emmc_isp_tool.py)** for the hardware-verified 1-Bit eMMC ISP recovery procedure.
+- See **[`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md)** ([النسخة العربية](docs/BOOTLOOP_EMMC_ISP_UNBRICK_AR.md)) and **[`igas_emmc_isp_tool.py`](igas_emmc_isp_tool.py)** for the hardware-verified 1-Bit eMMC ISP recovery procedure.
 
 ---
 
 ## Supported Vehicles
-- **Hyundai Grandeur IG / Azera (2017–2019)** — Mobis Standard Gen5 (`iGAS` / `IGAH`, `Telechips TCC8931`, Android 4.2.2).
+- **Hyundai Grandeur IG (2018–2019) / Hyundai Azera** — Mobis Standard Gen5 (`iGAS` / `IGAH`, `Telechips TCC8931`, Android 4.2.2).
 
 ## References
 - [Hyundai Head Unit ZipCrypto Research — xakcop](https://xakcop.com/post/hyundai-hack/)

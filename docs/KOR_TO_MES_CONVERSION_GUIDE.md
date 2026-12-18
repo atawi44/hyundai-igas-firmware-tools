@@ -1,7 +1,15 @@
+<div align="center">
+
+**🌐 Language / اللغة:** **English** | **[العربية 🇸🇦](KOR_TO_MES_CONVERSION_GUIDE_AR.md)**
+
+</div>
+
+---
+
 # Safe KOR → MES Region Conversion & Arabic Localization Guide (Software-Only, Zero Disassembly)
 ## Hyundai Mobis Standard Gen5 Navigation (`iGAS` / `Telechips TCC8931`)
 
-This is the **primary software-only guide** for converting a working Korean-market (`KOR`) **Hyundai Grandeur IG (2017–2019)** Standard Gen5 head unit to full **Middle East (`MES`)** firmware:
+This is the **primary software-only guide** for converting a working Korean-market (`KOR`) **Hyundai Grandeur IG (2018–2019)** Standard Gen5 head unit to full **Middle East (`MES`)** firmware:
 - Full **Arabic & English** system interface and keyboard
 - **Middle East (GCC) FM/AM radio** frequency stepping
 - **Official Middle East Navigation & Maps** (`STD5M.MES.HMC` / `MES.18.50.53...`)
@@ -22,7 +30,7 @@ This is the **primary software-only guide** for converting a working Korean-mark
    * A Windows laptop with **Python 3.8+**, **[Android Platform Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools)**, **[7-Zip](https://www.7-zip.org/)**, and **[bkcrack](https://github.com/kimci86/bkcrack)**.
    * A **USB data cable** to connect your laptop to the car's center-console Media USB port (or a Wi-Fi hotspot on your laptop/phone for Wi-Fi ADB).
    * An **SD card (16 GB or 32 GB, FAT32)** for partition backups, staging firmware images, and loading Middle East maps.
-   * Official **Middle East Azera (2017–2019) Standard Gen5 (`2017_19_Azera_ME`)** update package downloaded via **Hyundai Navigation Updater**.
+   * Official **Middle East Azera (`2017_19_Azera_ME`, compatible with 2018–2019 Grandeur IG)** Standard Gen5 update package downloaded via **Hyundai Navigation Updater**.
 
 > [!WARNING]
 > **Features Lost After Region Conversion:** Switching from `KOR` to `MES` permanently disables Korea-exclusive services (**Korean DMB TV**, **Korean Bluelink / KT LTE Telematics**, and **TPEG**). Keep your Step 4 partition backups safe so you can revert to `100%` stock `KOR` at any time.
