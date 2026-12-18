@@ -30,7 +30,7 @@
 | [`hyundai_crack.py`](hyundai_crack.py) | أداة فك تشفير `ZipCrypto` لحزم التحديث الرسمية (`update_package.zip`) عن طريق `bkcrack`، واستخراج `update.zip` و `otacerts.zip`، وحساب باسورد `SHA-512` المزدوج من قيم `build.prop`. |
 | [`patch_mes_system.py`](patch_mes_system.py) | **أداة تعديل النظام (`No-QuickBoot Patcher`):** تعدّل ملف `system.ext4` الخليجي وتقفل `QuickBoot` (`ro.QB.enable=1` ⬅️ `ro.QB.enable=0`) مباشرة على `Windows` بضغطة زر عشان يشتغل على البوتلودر الكوري بدون أي `Bootloop`. |
 | [`docs/KOR_TO_MES_CONVERSION_GUIDE_AR.md`](docs/KOR_TO_MES_CONVERSION_GUIDE_AR.md) | **الدليل الكامل للتعريب والتحويل (`KOR → MES`):** فك التشفير، عمل الباتش لـ `system.ext4`، الدخول لـ `Engineering Mode`، تفعيل `ADB`، أخذ صلاحية الروت عبر `/system/bin/amossu`، سحب `Backup`، التفليش بأوامر `dd`، وتشغيل خرائط الخليج على `SD Card`. |
-| [`FIRMWARE_ANALYSIS.md`](FIRMWARE_ANALYSIS.md) | تقرير التحليل الهندسي العكسي لحزم `STDGEN5`، وملفات `onebin/`، وشهادات `RSA OTA`، وبنية البوتلودر `lk.rom`. |
+| [`FIRMWARE_ANALYSIS_AR.md`](FIRMWARE_ANALYSIS_AR.md) | تقرير التحليل الهندسي العكسي لحزم `STDGEN5`، وملفات `onebin/`، وبوابتي التوقيع `RSA`، وبنية البوتلودر `lk.rom` *([English](FIRMWARE_ANALYSIS.md))*. |
 | [`igas_emmc_isp_tool.py`](igas_emmc_isp_tool.py) | *(لقسم طوارئ الـ `eMMC ISP` بس)* يفحص ملف `UserData.BIN` وجداول `MBR + Extended EBR`، ويكشف أمر الريكفري العالق في `p8 (misc)`، ويستخرج `lk.rom` من `BOOT1.BIN`، ويبني ملفات التفليش المحاذاة لـ `64 KB` لبرنامج `Xgpro`. |
 | [`docs/BOOTLOOP_EMMC_ISP_UNBRICK_AR.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK_AR.md) | *(لقسم طوارئ الـ `eMMC ISP` بس)* شرح الإنقاذ ونقاط اللحام الـ 6 المفحوصة على بوردة `D_AUDIO+ MAIN_DUAL` (`M3042001513`) للي شاشته طاحت بـ `Bootloop` وفقد اتصال `ADB`. |
 
