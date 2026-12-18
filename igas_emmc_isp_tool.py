@@ -172,9 +172,14 @@ def cmd_build_xgpro(args) -> None:
     if len(p11_clean) != 67108864:
         sys.exit(f"[!] Expected p11 clean ext4 size 67,108,864 B, got {len(p11_clean):,} B.")
 
-    # Verify ro.QB.enable=0 inside system image
-    if b"ro.QB.enable=1" in sys_bytes:
-        sys.exit("[!] SAFETY ABORT: system image still contains 'ro.QB.enable=1'! Patch it to 'ro.QB.enable=0' first.")
+    # Verify ro.QB.enable=0 is present inside system image
+    # (Note: loop-mounted ext4 edits may leave an unallocated old block containing ro.QB.enable=1,
+    # whereas unpatched stock MES images have zero occurrences of ro.QB.enable=0).
+    if b"\nro.QB.enable=0\n" not in sys_bytes:
+        sys.exit(
+            "[!] SAFETY ABORT: system image does not contain 'ro.QB.enable=0'!\n"
+            "    Run: python patch_mes_system.py system.ext4 -o 07_system_MES_NO_QB.ext4 first."
+        )
 
     rec_padded = rec_bytes + b"\x00" * (16777216 - len(rec_bytes))
     out_dir = Path(args.out_dir)

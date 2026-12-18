@@ -1,44 +1,56 @@
-# Hyundai iGAS (Gen5) Firmware & eMMC ISP Tools
+# Hyundai iGAS (Gen5) Firmware & KOR → MES Localization Tools
 
-Tools and hardware-verified documentation for decrypting, analyzing, region-converting (`KOR → MES`), and unbricking Hyundai Mobis Standard Gen5 (`iGAS` / `Telechips TCC8931`) head units.
+Tools and verified step-by-step guides for decrypting Hyundai Mobis Standard Gen5 (`iGAS` / `Telechips TCC8931`) firmware, converting Korean (`KOR`) head units to **full Middle East (`MES`) Arabic/English firmware + GCC Radio + Maps** via software (no disassembly), and recovering bricked units.
 
 ---
 
-## What's Inside
+## Choose Your Path
 
-| File / Guide | Description |
+| Your Head Unit Status | Guide to Follow | Hardware Needed |
+| :--- | :--- | :--- |
+| **Working Korean (`KOR`) Head Unit** *(Normal conversion & Arabic localization)* | **[`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md)** | **Software-only!** Laptop + USB cable (or Wi-Fi) + SD card *(No disassembly, no eMMC programmer, zero bootloops)* |
+| **Already Bricked / Stuck in 3-Minute Reboot Loop** *(`Preparing Quick Boot Image`)* | **[`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md)** | Emergency hardware recovery via **1-Bit eMMC ISP** (`XGecu T48` + `EMMC_ISP` adapter) |
+
+---
+
+## Tools & Documentation Overview
+
+| File | Purpose |
 | :--- | :--- |
-| [`hyundai_crack.py`](hyundai_crack.py) | Known-plaintext ZipCrypto key recovery (`bkcrack`), inner `update.zip` / `otacerts.zip` extraction, and double-SHA512 Mobis ZIP password calculator. |
-| [`igas_emmc_isp_tool.py`](igas_emmc_isp_tool.py) | Raw eMMC dump utility: parses the `MBR + Extended EBR` partition chain, checks `p8 (misc)` for stuck QuickBoot recovery flags, extracts `lk.rom` from `BOOT1.BIN`, and builds `64 KB`-aligned flash chunks for **XGecu T48 (`Xgpro`)**. |
-| [`FIRMWARE_ANALYSIS.md`](FIRMWARE_ANALYSIS.md) | Deep-dive analysis of `STDGEN5` update packages, `onebin/` variant properties, OTA RSA certificates, and `lk.rom` bootloader internals. |
-| [`docs/EMMC_ISP_UNBRICK_AND_MES_CONVERSION.md`](docs/EMMC_ISP_UNBRICK_AND_MES_CONVERSION.md) | **Complete KOR → MES conversion & 1-Bit eMMC ISP unbrick guide** (verified PCB pinout for `D_AUDIO+ MAIN_DUAL` `M3042001513`, QuickBoot loop root cause, ADB software conversion, and `XGecu T48` flashing workflow). |
+| [`hyundai_crack.py`](hyundai_crack.py) | Automated ZipCrypto known-plaintext key recovery (`bkcrack`), inner `update.zip` / `otacerts.zip` extraction, and double-SHA512 Mobis ZIP password calculator. |
+| [`patch_mes_system.py`](patch_mes_system.py) | **No-QuickBoot System Patcher:** patches extracted Middle East `system.ext4` (`ro.QB.enable=1` → `ro.QB.enable=0`) directly on Windows/macOS/Linux so it boots cleanly on Korean hardware with **zero bootloops**. |
+| [`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md) | **Complete Software Conversion Guide (`KOR → MES`):** decrypting MES firmware, patching `system.ext4`, entering Engineering Mode, enabling ADB, escalating to root via `/system/bin/amossu`, backing up partitions, flashing via `dd`, and loading Middle East maps on SD. |
+| [`FIRMWARE_ANALYSIS.md`](FIRMWARE_ANALYSIS.md) | Deep-dive reverse engineering report on `STDGEN5` update packages, `onebin/` vehicle variants, RSA OTA certificates, and `lk.rom` bootloader internals. |
+| [`igas_emmc_isp_tool.py`](igas_emmc_isp_tool.py) | *(Emergency ISP only)* Parses raw eMMC `MBR + Extended EBR` dumps, inspects `p8 (misc)` BCB flags, extracts `lk.rom` from `BOOT1.BIN`, and builds `64 KB`-aligned chunks for `XGecu Xgpro`. |
+| [`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md) | *(Emergency ISP only)* Hardware unbrick runbook & verified PCB solder pinout (`D_AUDIO+ MAIN_DUAL` `M3042001513`) for units already trapped in the QuickBoot loop. |
 
 ---
 
-## 1. Firmware Decryption (`hyundai_crack.py`)
+## Quick Start: Safe KOR → MES Conversion (No Disassembly)
 
-Hyundai iGAS head units use legacy PKWARE ZipCrypto encryption for `update_package.zip`. `hyundai_crack.py` automates the known-plaintext attack against `otacerts.zip`, based on [xakcop.com/post/hyundai-hack/](https://xakcop.com/post/hyundai-hack/).
+If your Korean head unit works normally, **you will never enter a bootloop and do NOT need an eMMC programmer**:
 
-### Requirements
-- Python 3.8+
-- [bkcrack](https://github.com/kimci86/bkcrack) — place `bkcrack.exe` next to `hyundai_crack.py`
-- [7-Zip](https://www.7-zip.org/) — installed at `C:\Program Files\7-Zip\7z.exe`
-
-### Usage
+### 1. Decrypt & Patch Middle East Firmware (`2017_19_Azera_ME`)
 ```cmd
-:: Auto-detect internal ZIP date, recover keys, and unpack update.zip + otacerts.zip
+:: 1. Decrypt update_package.zip (using bkcrack + 7-Zip)
 python hyundai_crack.py update_package.zip
 
-:: Compute Mobis double-SHA512 ZIP password from build.prop properties
-python hyundai_crack.py --password
-
-:: Generate bkcrack .bat script only
-python hyundai_crack.py update_package.zip --bat-only
+:: 2. Disable QuickBoot (ro.QB.enable=0) inside extracted system.ext4
+python patch_mes_system.py update_extracted\system.ext4 -o 07_system_MES_NO_QB.ext4
 ```
 
-### Known Firmware Keys & Passwords
+### 2. Enable ADB & Flash via Built-in Root (`amossu`)
+1. On the head unit: **Settings → General → SW Info** → tap **5× left** of `Update`, **2× right** of `Update` → enter PIN **`0567`** (or `2306`).
+2. Enable **ADB USB** (under `Module Info → ADB Setting`, or via `Diagnosis → Factory Test` commands `0A 01` → `65 01` → `0A 02`) or **Wi-Fi ADB**.
+3. Open `adb shell`, escalate to root with `/system/bin/amossu`, back up your original partitions to SD, and flash **`07_system_MES_NO_QB.ext4` (`p2`) + `boot.img` (`p1`) + `recovery.img` (`p6`)** (leaving factory `mmcblk0boot0` / `lk.rom` untouched) followed by a data wipe and Middle East Map SD card setup.
 
-| Firmware | Package Date | ZipCrypto Keys | Archive Password |
+👉 **Follow every command step-by-step in [`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md).**
+
+---
+
+## Known Firmware Keys & Passwords (`hyundai_crack.py`)
+
+| Firmware | Package Date | ZipCrypto Keys (`bkcrack`) | Archive Password |
 | :--- | :--- | :--- | :--- |
 | `V119 KOR` | 31 Jul 2020 | `9932e869 a3deb24d c6838559` | — |
 | `V142 MES` (`IG.MES.SOP.V142.250616.STD_H`) | 16 Jun 2025 | `7c629412 1b648727 7125c267` | `9659752E23D1D9982B8B9A642CC9` |
@@ -46,44 +58,15 @@ python hyundai_crack.py update_package.zip --bat-only
 
 ---
 
-## 2. eMMC Dump Inspection & Xgpro ISP Builder (`igas_emmc_isp_tool.py`)
+## Emergency Bootloop Recovery (Separate Section)
 
-```cmd
-:: Parse full MBR + 11 Extended EBR partitions and inspect p8 (misc) BCB flags
-python igas_emmc_isp_tool.py inspect-userdata UserData.BIN
-
-:: Inspect Telechips BOOT1 header (0x000) + DRAM init (0x200) and extract pure lk.rom (0xC00)
-python igas_emmc_isp_tool.py extract-lk BOOT1.BIN -o lk.rom
-
-:: Build 64KB-aligned Xgpro Multiple-Partition chunks while preserving EBRs & splash
-python igas_emmc_isp_tool.py build-xgpro ^
-    --userdata UserData.BIN ^
-    --system 07_system_MES_NO_QB.ext4 ^
-    --recovery 04_recovery_MES.img ^
-    --clean-data p3_clean.ext4 ^
-    --clean-cache p5_clean.ext4 ^
-    --clean-qbdata p11_clean.ext4 ^
-    --out-dir .\XGPRO_READY_TO_FLASH
-```
+If someone previously flashed an **unpatched** `MES system.ext4` (`ro.QB.enable=1`) and lost ADB access due to the 3-minute QuickBoot reboot cycle:
+- See **[`docs/BOOTLOOP_EMMC_ISP_UNBRICK.md`](docs/BOOTLOOP_EMMC_ISP_UNBRICK.md)** and **[`igas_emmc_isp_tool.py`](igas_emmc_isp_tool.py)** for the hardware-verified 1-Bit eMMC ISP recovery procedure.
 
 ---
 
-## 3. KOR → MES Region Conversion & QuickBoot Loop Fix
-
-Cross-flashing unmodified Middle East (`MES`) `system.ext4` onto a Korean (`KOR`) unit triggers an endless ~3-minute reboot loop (`Preparing Quick Boot Image -> extract_qb_data -> reboot`) due to two mechanisms:
-1. **`ro.QB.enable=1`** in stock `MES` conflicts with the factory Korean `mmcblk0boot0` (`lk.rom`) hibernate handshake.
-2. Partition **`p8 (misc)`** retains a persistent `boot-recovery --extract_qb_data_only` command block.
-
-**Verified Solution (100% Stable on `IG.MES.SOP.V142.250616.STD_H` + Maps `MES.18.50.53.021.301.0`):**
-- Keep factory **`BOOT1` / `BOOT2` (`lk.rom`) untouched** (zero hard-brick risk and native KOR PCB/DRAM initialization).
-- Patch `ro.QB.enable=0` inside `MES system.ext4` (`p2`), flash matching `MES boot.img` (`p1`) and `MES recovery.img` (`p6`), zero out `p8 (misc)`, and format `p3 (data)`, `p5 (cache)`, and `p11 (qb_data)`.
-
-See the full step-by-step guide and verified PCB solder map in **[`docs/EMMC_ISP_UNBRICK_AND_MES_CONVERSION.md`](docs/EMMC_ISP_UNBRICK_AND_MES_CONVERSION.md)**.
-
----
-
-## Supported Vehicles & Hardware
-- **Hyundai Grandeur IG / Azera (2017–2019)** — Mobis Standard Gen5 (`iGAS` / `IGAH`, `Telechips TCC8931`, PCB `D_AUDIO+ MAIN_DUAL` `M3042001513` / `M3042001252F`).
+## Supported Vehicles
+- **Hyundai Grandeur IG / Azera (2017–2019)** — Mobis Standard Gen5 (`iGAS` / `IGAH`, `Telechips TCC8931`, Android 4.2.2).
 
 ## References
 - [Hyundai Head Unit ZipCrypto Research — xakcop](https://xakcop.com/post/hyundai-hack/)
@@ -91,4 +74,4 @@ See the full step-by-step guide and verified PCB solder map in **[`docs/EMMC_ISP
 - [bkcrack — ZipCrypto known-plaintext attack](https://github.com/kimci86/bkcrack)
 
 ## Disclaimer
-For educational, research, and personal vehicle repair purposes only. Always create a verified full eMMC backup (`BOOT1`, `BOOT2`, `ECSD`, and `UserData`) before modifying any partition.
+For educational, research, and personal vehicle use only. Always verify full partition backups before writing to flash storage.
