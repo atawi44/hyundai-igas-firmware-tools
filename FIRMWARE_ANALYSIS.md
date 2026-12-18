@@ -188,15 +188,23 @@ Unlike a raw partition write, `lk.rom` is **not** placed at offset `0x0` of `mmc
 * **`0x000200 .. 0x000BB7` (2,488 B):** Board-specific DRAM & clock initialization stage (`dram.rom`).
 * **`0x000C00 .. 0x06D0DB` (443,612 B):** Unencrypted **`lk.rom`** Little Kernel payload.
 
-### 2. Recovery Mode GPIO Check
-At power-on, `lk.rom` polls two Telechips SoC GPIO pins (`0x635C7` in `KOR lk.rom`):
+### 2. Why Button Combos & `fastboot` Fail to Trigger on Bricked Units
+At power-on, `lk.rom` checks three distinct hardware/console triggers:
 ```text
 [DEBUG] U-Boot Recovery Button pushed ....
 ###### TCC GPIOF-26-27 (%d)-(%d) #######
+[cleinsoft aboot] %s GPIO_BOOT_OK low for fastboot mode!
+Enter Any Key goto FASTBOOT_MODE
 ```
-* **Important Note:** While `lk.rom` polls SoC pins **`GPIOF[26]`** and **`GPIOF[27]`**, front-panel fascia buttons on Mobis Gen5 units are routed through the external **`MICOM`** microcontroller rather than wired directly to SoC GPIOs—meaning standard front-button combinations typically do not pull `GPIOF 26/27` low once trapped in a QuickBoot loop.
+* **Recovery (`GPIOF[26]` / `GPIOF[27]`):** Front-panel fascia buttons on Mobis Gen5 units route through the external **`MICOM`** microcontroller rather than directly to SoC GPIOs—so pressing front-panel combos does not pull `GPIOF 26/27` low.
+* **Fastboot (`SIGBYAHONG_FASTBOOT_LINUX_TCC893X_V2.000`):** Fastboot only activates if `p1 (boot)` is missing/corrupt (`Reverting to fastboot mode`), if hardware pin **`GPIO_BOOT_OK`** is pulled low on the PCB, or if a key is sent over the internal **UART serial console** (`Enter Any Key goto FASTBOOT_MODE`). Because `p1` remains valid during a QuickBoot loop, the unit never drops into fastboot over USB.
 
-### 3. Built-in Telechips FWDN Protocol Engine
+### 3. `KOR lk.rom` vs `MES lk.rom` — The Missing QuickBoot Engine
+Comparing the two `lk.rom` binaries directly explains why `ro.QB.enable=1` loops endlessly under the Korean bootloader:
+* **`MES lk.rom` (`452,116 B`):** Contains the full QuickBoot hibernate loader (`QB: Start Loading QuickBoot Image!!!`, `snapshot_boot...`, `QuickBoot Image Size[%dMB]`).
+* **`KOR lk.rom` (`443,612 B`):** Contains **0 occurrences** of the `QuickBoot` snapshot loader strings—it physically lacks the QuickBoot resume implementation!
+
+### 4. Built-in Telechips FWDN Protocol Engine
 `lk.rom` embeds Telechips' **FWDN (Firmware Downloader)** protocol handlers (`0x6155E` / `0x622F0`):
 * `===== FWDN Session Start! =====`
 * `[FWDN\t] Write Code Completed`
