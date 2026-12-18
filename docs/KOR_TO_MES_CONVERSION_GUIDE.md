@@ -148,16 +148,15 @@ dd if=/dev/zero of=/dev/block/platform/bdm/by-num/p8  bs=64k count=1
 dd if=/dev/zero of=/dev/block/platform/bdm/by-num/p11 bs=1M  count=4
 sync
 
-# 5. Schedule a clean Factory Reset (/data + /cache wipe) via MES Recovery & reboot
-echo "boot-recovery" > /dev/block/platform/bdm/by-num/p8
-mkdir -p /cache/recovery
-printf -- "--wipe_data\n--locale=ar_EG\n" > /cache/recovery/command
+# 5. Wipe old Korean /data and /cache files cleanly & reboot directly into MES
+#    (Mobis recovery does not use standard --wipe_data; clearing /data & /cache before reboot avoids incompatible KOR databases)
+rm -rf /data/* /cache/*
 sync
-reboot recovery
+reboot
 ```
 
 ### What Happens Next:
-1. The unit reboots into **MES Recovery**, automatically formats `/data` (`p3`) and `/cache` (`p5`) cleanly (clearing incompatible Korean settings databases), clears `p8 (misc)`, and reboots into Android.
+1. The unit reboots directly into **MES Android** with clean `/data`, `/cache`, `p8 (misc)`, and `p11 (qb_data)`.
 2. **First Cold Boot takes ~2 to 5 minutes** on the Hyundai logo while Android builds `dalvik-cache` for all Middle East apps. Subsequent boots take ~20–25 seconds.
 3. The screen boots straight into the **Arabic / Middle East interface (`IGAS.S5AMC.ME`)** with zero QuickBoot loops!
 

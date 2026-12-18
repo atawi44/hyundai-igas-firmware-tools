@@ -167,23 +167,22 @@ sync
 dd if=/mnt/ext_sdcard/recovery.img of=/dev/block/platform/bdm/by-num/p6 bs=4M
 sync
 
-# 4. تصفير قسم أوامر البوت p8 (misc) ومسح رأس قسم السبات p11 (qb_data)
+# 4. تصفير قسم أوامر البوت p8 (misc) وقسم السبات p11 (qb_data)
 dd if=/dev/zero of=/dev/block/platform/bdm/by-num/p8  bs=64k count=1
 dd if=/dev/zero of=/dev/block/platform/bdm/by-num/p11 bs=1M  count=4
 sync
 
-# 5. توجيه الريكفري لعمل Wipe Data / Factory Reset نظيف تلقائياً ثم إعادة التشغيل
-echo "boot-recovery" > /dev/block/platform/bdm/by-num/p8
-mkdir -p /cache/recovery
-printf -- "--wipe_data\n--locale=ar_EG\n" > /cache/recovery/command
+# 5. مسح بيانات الكوري القديمة في /data و /cache مباشرة وإعادة التشغيل
+#    (ريكفري Mobis ما يدعم أمر --wipe_data القياسي، فمسحها مباشرة قبل reboot أضمن وأسرع)
+rm -rf /data/* /cache/*
 sync
-reboot recovery
+reboot
 ```
 
 <div dir="rtl">
 
 ### وش بيصير الحين؟
-1. بتعيد الشاشة تشغيلها وتدخل على **`MES Recovery`**، وبتسوي فورمات نظيف لقسم `/data` (`p3`) وقسم `/cache` (`p5`) عشان تمسح قواعد البيانات الكورية القديمة، وتنظّف `p8 (misc)` وتقلع على الأندرويد.
+1. بتعيد الشاشة تشغيلها وتدخل مباشرة على **نظام الشرق الأوسط (`MES`)** ببيانات نظيفة (`p8` مصفّر و `/data` و `/cache` فاضية بدون تعارض مع قواعد البيانات الكورية).
 2. **أول إقلاع (`Cold Boot`) بياخذ من دقيقتين إلى 5 دقايق** على شعار `HYUNDAI` بينما يبني النظام ملفات التطبيقات لأول مرة (وبعدها في كل تشغيلة عادية للسيارة بتشتغل خلال ~20–25 ثانية).
 3. بتفتح معك الشاشة مباشرة على **واجهة الشرق الأوسط العربية (`IGAS.S5AMC.ME`)** بثبات تام وصفر `Bootloop`!
 
