@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+plain*.bin
+KEYS_FOUND.txt
+crack_*.bat
