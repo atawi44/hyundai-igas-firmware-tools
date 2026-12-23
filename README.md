@@ -25,6 +25,7 @@ Tools and verified step-by-step guides for decrypting Hyundai Mobis Standard Gen
 
 | File | Purpose |
 | :--- | :--- |
+| [`hyundai_gui.py`](hyundai_gui.py) / [`START_GUI.bat`](START_GUI.bat) | **Easy Beginner GUI Wizard (`AR / EN`):** double-click desktop tool that decrypts, patches `ro.QB.enable=0`, connects ADB (USB or Wi-Fi), forces mandatory backup, and safely flashes `Grandeur IG` & `Santa Fe TM` with zero terminal commands. |
 | [`hyundai_crack.py`](hyundai_crack.py) | Automated ZipCrypto known-plaintext key recovery (`bkcrack`), inner `update.zip` / `otacerts.zip` extraction, and double-SHA512 Mobis ZIP password calculator. |
 | [`patch_mes_system.py`](patch_mes_system.py) | **No-QuickBoot System Patcher:** patches extracted Middle East `system.ext4` (`ro.QB.enable=1` → `ro.QB.enable=0`) directly on Windows/macOS/Linux so it boots cleanly on Korean hardware with **zero bootloops**. |
 | [`docs/KOR_TO_MES_CONVERSION_GUIDE.md`](docs/KOR_TO_MES_CONVERSION_GUIDE.md) | **Complete Software Conversion Guide (`KOR → MES`):** decrypting MES firmware, patching `system.ext4`, entering Engineering Mode, enabling ADB, escalating to root via `/system/bin/amossu`, backing up partitions, flashing via `dd`, and loading Middle East maps on SD. |
@@ -63,6 +64,8 @@ python patch_mes_system.py update_extracted\system.ext4 -o 07_system_MES_NO_QB.e
 | `V119 KOR` | 31 Jul 2020 | `9932e869 a3deb24d c6838559` | — |
 | `V142 MES` (`IG.MES.SOP.V142.250616.STD_H`) | 16 Jun 2025 | `7c629412 1b648727 7125c267` | `9659752E23D1D9982B8B9A642CC9` |
 | `V141 KOR` (`HYUNDAID.KOR.SOP.V141.260114.STD_H`) | 14 Jan 2026 | `43043bc0 37d3884a ef0cc88c` | `DE4453F2728293C3A5B3026051FB` |
+| `V142 MES Santa Fe TM` (`TM.MES.SOP.V142.250616.STD_M`) | 16 Jun 2025 | `bb080e45 9677d5a1 62564090` | `AFB2A4D25F0D6EEA1C366DA78594` |
+| `V141 KOR Santa Fe TM` (`HYUNDAIC.KOR.SOP.V141.260114`) | 14 Jan 2026 | — | `0CD4D3FBF9AD40E3FBFD7B1437CB` |
 
 ---
 
@@ -75,6 +78,7 @@ If someone previously flashed an **unpatched** `MES system.ext4` (`ro.QB.enable=
 
 ## Supported Vehicles
 - **Hyundai Grandeur IG (2018–2019) / Hyundai Azera** — Mobis Standard Gen5 (`iGAS` / `IGAH`, `Telechips TCC8931`, Android 4.2.2).
+- **Hyundai Santa Fe TM (2018–2020)** — Mobis Standard Gen5 (`DAUDIO+_M`, `HYUNDAIC.KOR` / `TM.MES`, Android 4.2.2). *(Note: Santa Fe `KOR lk.rom` also lacks QuickBoot, so `patch_mes_system.py` / `hyundai_gui.py` is mandatory!)*
 
 ## References
 - [Hyundai Head Unit ZipCrypto Research — xakcop](https://xakcop.com/post/hyundai-hack/)

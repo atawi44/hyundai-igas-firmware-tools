@@ -27,6 +27,7 @@
 
 | الملف | وظيفته |
 | :--- | :--- |
+| [`hyundai_gui.py`](hyundai_gui.py) / [`START_GUI.bat`](START_GUI.bat) | **الواجهة الرسومية السهلة للمبتدئين (`عربي / English`):** دبل كليك على `START_GUI.bat` وتفتح لك نافذة خطوة بخطوة تفك الملفات وتعطّل `QuickBoot` وتشبك `ADB` وتاخذ `Backup` إلزامي وتفلّش `Grandeur IG` و `Santa Fe TM` بدون كتابة أمر واحد! |
 | [`hyundai_crack.py`](hyundai_crack.py) | أداة فك تشفير `ZipCrypto` لحزم التحديث الرسمية (`update_package.zip`) عن طريق `bkcrack`، واستخراج `update.zip` و `otacerts.zip`، وحساب باسورد `SHA-512` المزدوج من قيم `build.prop`. |
 | [`patch_mes_system.py`](patch_mes_system.py) | **أداة تعديل النظام (`No-QuickBoot Patcher`):** تعدّل ملف `system.ext4` الخليجي وتقفل `QuickBoot` (`ro.QB.enable=1` ⬅️ `ro.QB.enable=0`) مباشرة على `Windows` بضغطة زر عشان يشتغل على البوتلودر الكوري بدون أي `Bootloop`. |
 | [`docs/KOR_TO_MES_CONVERSION_GUIDE_AR.md`](docs/KOR_TO_MES_CONVERSION_GUIDE_AR.md) | **الدليل الكامل للتعريب والتحويل (`KOR → MES`):** فك التشفير، عمل الباتش لـ `system.ext4`، الدخول لـ `Engineering Mode`، تفعيل `ADB`، أخذ صلاحية الروت عبر `/system/bin/amossu`، سحب `Backup`، التفليش بأوامر `dd`، وتشغيل خرائط الخليج على `SD Card`. |
@@ -69,6 +70,8 @@ python patch_mes_system.py update_extracted\system.ext4 -o 07_system_MES_NO_QB.e
 | `V119 KOR` | 31 Jul 2020 | `9932e869 a3deb24d c6838559` | — |
 | `V142 MES` (`IG.MES.SOP.V142.250616.STD_H`) | 16 Jun 2025 | `7c629412 1b648727 7125c267` | `9659752E23D1D9982B8B9A642CC9` |
 | `V141 KOR` (`HYUNDAID.KOR.SOP.V141.260114.STD_H`) | 14 Jan 2026 | `43043bc0 37d3884a ef0cc88c` | `DE4453F2728293C3A5B3026051FB` |
+| `V142 MES Santa Fe TM` (`TM.MES.SOP.V142.250616.STD_M`) | 16 Jun 2025 | `bb080e45 9677d5a1 62564090` | `AFB2A4D25F0D6EEA1C366DA78594` |
+| `V141 KOR Santa Fe TM` (`HYUNDAIC.KOR.SOP.V141.260114`) | 14 Jan 2026 | — | `0CD4D3FBF9AD40E3FBFD7B1437CB` |
 
 ---
 
@@ -81,6 +84,7 @@ python patch_mes_system.py update_extracted\system.ext4 -o 07_system_MES_NO_QB.e
 
 ## السيارات المدعومة
 - **Hyundai Grandeur IG (2018–2019) / Hyundai Azera** — شاشات Mobis Standard Gen5 (`iGAS` / `IGAH`, معالج `Telechips TCC8931`, نظام `Android 4.2.2`).
+- **Hyundai Santa Fe TM (2018–2020)** — شاشات Mobis Standard Gen5 (`DAUDIO+_M`, `HYUNDAIC.KOR` / `TM.MES`, نظام `Android 4.2.2`). *(تم التحقق إن بوتلودر `KOR lk.rom` للسنتافي برضه ما فيه محرك `QuickBoot`، يعني باتش `ro.QB.enable=0` ضروري له تماماً!)*
 
 ## المراجع
 - [Hyundai Head Unit ZipCrypto Research — xakcop](https://xakcop.com/post/hyundai-hack/)
